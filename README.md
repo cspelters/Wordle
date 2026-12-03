@@ -2,7 +2,7 @@
 Ein deutsches Wordle-Spiel mit tkinter GUI.
 
 ## Voraussetzungen
-- Python 3
+- Python
 
 ## Starten
 python projekt3_wordle.py
