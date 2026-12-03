@@ -1,13 +1,14 @@
 import tkinter as tk
 # from tkinter import messagebox # für kleine Pop-Up-Meldung
 import random
-import urllib.request # für die URL später
+# import urllib.request # für die URL später
+import os
 
 
 ##### GUI erstellen #####
 fenster = tk.Tk()
 fenster.title("Wordle")
-fenster.geometry("900x900")
+fenster.geometry("500x700")
 fenster.configure(bg="black")
 
 
@@ -15,27 +16,27 @@ fenster.configure(bg="black")
 ueberschrift = tk.Label(
     fenster, 
     text="Wordle", 
-    font=("Bahnschrift", 24), 
+    font=("Bahnschrift", 20), 
     bg="black", 
     fg="white")
-ueberschrift.pack(pady=10)
+ueberschrift.pack(pady=6)
 
 
 ##### Nachrichtenfeld im Fenster (statt messagebox) #####
 nachricht_label = tk.Label(
     fenster,
     text="Gib ein Wort mit 5 Buchstaben ein",
-    font=("Bahnschrift", 14, "bold"),
+    font=("Bahnschrift", 16, "bold"),
     bg="black",
     fg="white",
-    height=2,
+    height=1,
     width=50
 )
 nachricht_label.pack(pady=2)
 
 
 ##### Frame für Kästchen erstellen #####
-spielfeld = tk.Frame(fenster, bg="#696969")
+spielfeld = tk.Frame(fenster, bg="#3A3A3c")
 spielfeld.pack(pady=2)
 spielfeld.pack_configure(anchor="center")
 
@@ -50,18 +51,18 @@ for zeile in range(6):
         kaestchen = tk.Label(
         spielfeld,
         text="",
-        font=("Bahnschrift", 16, "bold"),
+        font=("Bahnschrift", 14, "bold"),
         bg="black",
         fg="white",
         relief="flat",
         borderwidth=0,
         width=4,  # Breite in Zeichen
         height=2,  # Höhe in Zeilen
-        highlightthickness=3, # 3 Pixel Rahmen
+        highlightthickness=1, # 1 Pixel Rahmen
         highlightbackground="#696969", # normalerweise schwarz (unsichtbar)
         cursor="hand2" # zeigt Hand beim drüberfahren
         )
-        kaestchen.grid(row=zeile, column=spalte, padx=10, pady=10)
+        kaestchen.grid(row=zeile, column=spalte, padx=1, pady=1)
         # Klick-Event an Kästchen binden
         kaestchen.bind("<Button-1>", lambda event, z=zeile, s=spalte: kaestchen_klick(z, s))
         zeilen_kaestchen.append(kaestchen)
@@ -69,8 +70,12 @@ for zeile in range(6):
     
 
 ##### Wörterliste aus Textdatei laden #####
+wortliste_datei = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "woerterliste.txt"
+)
 try:
-    with open("projekt3_wordle.txt", 'r', encoding='utf-8') as f:
+    with open(wortliste_datei, 'r', encoding='utf-8') as f:
         woerterliste = [w.strip().upper() for w in f.readlines() if len(w.strip()) == 5]
 except FileNotFoundError:
     print("Datei nicht gefunden, nutze Standardliste.")
@@ -100,12 +105,12 @@ def kaestchen_hervorheben():
     # erst alle zurücksetzen
     for zeile in kaestchen_liste:
         for k in zeile:
-            k.config(highlightbackground="black", highlightthickness=3)
+            k.config(highlightbackground="black", highlightthickness=1)
     # nur das aktuelle Kästchen hervorheben, wenn möglich
     if 0 <= aktuelle_zeile < 6 and 0 <= aktuelle_spalte < 5:
         kaestchen_liste[aktuelle_zeile][aktuelle_spalte].config(
             highlightbackground="white", # Rahmenfarbe
-            highlightthickness=3 # Rahmendicke
+            highlightthickness=1 # Rahmendicke
         )
         
 # Funktion wenn Tastatur-Button geklickt wird
@@ -224,6 +229,7 @@ def wort_pruefen():
     kaestchen_hervorheben()
 
 def taste_gedrueckt(event):
+
     global aktuelle_zeile, aktuelle_spalte, aktuelles_wort, spiel_vorbei
 
     if spiel_vorbei:
@@ -237,13 +243,13 @@ def taste_gedrueckt(event):
 
 
     # Fall 1: Buchstabe wurde gedrückt
-    if (taste in erlaubte_buchstaben or char in erlaubte_buchstaben) and aktuelle_spalte < 5:
+    if len(char) == 1 and char in erlaubte_buchstaben and aktuelle_spalte < 5:
         # Verwende char, falls taste nicht erkannt wird (für Umlaute)
-        buchstabe = taste if taste in erlaubte_buchstaben else char
+        buchstabe = char
         
         kaestchen_liste[aktuelle_zeile][aktuelle_spalte].config(text=buchstabe)
         
-        # Wort aus allen Kästchen der aktuellen Zeile  neu zusammenbauen
+        # Wort aus allen Kästchen der aktuellen Zeile neu zusammenbauen
         aktuelles_wort = ""
         for spalte in range(5):
             aktuelles_wort += kaestchen_liste[aktuelle_zeile][spalte].cget("text")
@@ -280,7 +286,8 @@ def taste_gedrueckt(event):
     elif event.keysym == "Left":
         if aktuelle_spalte > 0:
             aktuelle_spalte -= 1
-            kaestchen_hervorheben()
+        kaestchen_hervorheben()
+
 
     # Fall 5: Pfeiltaste rechts
     elif event.keysym == "Right":
@@ -323,7 +330,7 @@ neustart_btn = tk.Button(
     fenster,
     text="🔄 Neues Spiel",
     font=("Bahnschrift", 14, "bold"),
-    bg="#8A2BE2",
+    bg="#3A3A3c",
     fg="white",
     command=spiel_neustarten,
     cursor="hand2"
@@ -349,10 +356,10 @@ for zeilen_index, zeile in enumerate(tastatur_zeilen):
         backspace_btn = tk.Button(
             zeilen_frame,
             text="⌫",
-            width=3,
+            width=2,
             height=1,
-            font=("Bahnschrift", 14, "bold"),
-            bg="#8A2BE2",
+            font=("Bahnschrift", 12, "bold"),
+            bg="#3A3A3c",
             fg="white",
             command=backspace_klick,
             cursor="hand2" # zeigt Hand beim drüberfahren
@@ -363,9 +370,9 @@ for zeilen_index, zeile in enumerate(tastatur_zeilen):
         taste = tk.Button(
             zeilen_frame,
             text=buchstabe,
-            width=3,
+            width=2,
             height=1,
-            font=("Bahnschrift", 14, "bold"),
+            font=("Bahnschrift", 12, "bold"),
             bg="gray",
             fg="white",
             command=lambda b=buchstabe: taste_klick(b), # Wichtig: lambda mit b=buchstabe!
@@ -379,10 +386,10 @@ for zeilen_index, zeile in enumerate(tastatur_zeilen):
         enter_btn = tk.Button(
             zeilen_frame,
             text="ENTER",
-            width=6,
+            width=5,
             height=1,
-            font=("Bahnschrift", 14, "bold"),
-            bg="#8A2BE2",
+            font=("Bahnschrift", 12, "bold"),
+            bg="#3A3A3c",
             fg="white",
             command=enter_klick,
             cursor="hand2"
